@@ -16,13 +16,13 @@ jobs:
         include:
           - os: ubuntu-latest
             target: linux-x64
-            artifact_name: game-linux-x64.tar.gz
+            artifact_name: machibari-linux-x64.tar.gz
           - os: ubuntu-latest
             target: linux-aarch64
-            artifact_name: game-linux-aarch64.tar.gz
+            artifact_name: machibari-linux-aarch64.tar.gz
           - os: windows-latest
             target: win-x64
-            artifact_name: game-win-x64.zip
+            artifact_name: machibari-win-x64.zip
 
     runs-on: ${{ matrix.os }}
 
@@ -47,7 +47,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           mkdir -p dist
-          cp build/game dist/
+          cp build/machibari dist/
           tar -czf ${{ matrix.artifact_name }} -C dist .
 
       - name: Package (Windows)
@@ -55,7 +55,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item build\Release\game.exe dist\
+          Copy-Item build\Release\machibari.exe dist\
           Compress-Archive -Path dist\* -DestinationPath ${{ matrix.artifact_name }}
 
       - name: Upload Release Asset
