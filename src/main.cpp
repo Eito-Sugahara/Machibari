@@ -7,14 +7,14 @@
 #include <string>
 #include <vector>
 
-int RADIUS = 70;
-int LENGTH = 80;
-int SPIKERADIUS = 10;
+int RADIUS = 50;
+int LENGTH = 50;
+int SPIKERADIUS = 8;
 int ROTATESPEED_I = 30;
 float ROTATESPEED = 30.0f;
 
-constexpr int SCREEN_WIDTH = 640;
-constexpr int SCREEN_HEIGHT = 480;
+int SCREEN_WIDTH = 525;
+int SCREEN_HEIGHT = 700;
 
 void DrawTextCentered(const char *text, Vector2 centerPos, int fontSize,
                       Color tint) {
@@ -32,7 +32,9 @@ void DrawTextCentered(const char *text, Vector2 centerPos, int fontSize,
 std::map<std::string, int *> options = {{"--radius", &RADIUS},
                                         {"--length", &LENGTH},
                                         {"--spike-radius", &SPIKERADIUS},
-                                        {"--rotate-speed", &ROTATESPEED_I}};
+                                        {"--rotate-speed", &ROTATESPEED_I},
+                                        {"--screen-width", &SCREEN_WIDTH},
+                                        {"--screen-height", &SCREEN_HEIGHT}};
 
 int main(int argc, char *argv[]) {
   InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Machibari Game");
@@ -54,12 +56,25 @@ int main(int argc, char *argv[]) {
                           (float)(SCREEN_HEIGHT / 2.0)};
 
   bool gameover = false;
+  bool gameover_ok = false;
+  bool restart = true;
   float angle = 0;
+
+  bool canThrow = true;
+  float spike_y = (float)(SCREEN_HEIGHT - 50.0f);
   while (!WindowShouldClose()) {
-    if (gameover) {
-      if (IsKeyPressed(KEY_SPACE)) {
+    if (gameover_ok || restart) {
+      BeginDrawing();
+      DrawTextCentered("GAME OVER", {screenCenter.x, screenCenter.y - 50}, 50,
+                       LIME);
+      DrawTextCentered("PRESS SPACE KEY TO RESTART THE GAME",
+                       {screenCenter.x, screenCenter.y + 20}, 20, ORANGE);
+      EndDrawing();
+      if (IsKeyPressed(KEY_SPACE) || restart) {
         spikes.clear();
         gameover = false;
+        gameover_ok = false;
+        restart = false;
       }
       continue;
     }
@@ -74,11 +89,14 @@ int main(int argc, char *argv[]) {
         spikes[i] -= 360.0f;
     }
 
-    std::cout << "angle: " << angle << ", vec: ";
-    for (const auto &x : spikes) {
-      std::cout << x << " ";
+    if (!canThrow) {
+      if (spike_y - LENGTH <= screenCenter.y + RADIUS) {
+        canThrow = true;
+        spike_y = (float)(SCREEN_HEIGHT - 50.0f);
+      } else {
+        spike_y -= ((screenCenter.y + RADIUS) / 3.0f * 15.0f) * GetFrameTime();
+      }
     }
-    std::cout << std::endl;
 
     BeginDrawing();
     ClearBackground(BLACK);
@@ -94,6 +112,14 @@ int main(int argc, char *argv[]) {
                   std::cos(spikes[i] * DEG2RAD) * (RADIUS + LENGTH)),
           (float)(screenCenter.y +
                   std::sin(spikes[i] * DEG2RAD) * (RADIUS + LENGTH))};
+      if (gameover && i == spikes.size() - 1) {
+        DrawCircleV(whereSpike, SPIKERADIUS, RED);
+        Vector2 whereSpikeOn = {
+            (float)(screenCenter.x + std::cos(spikes[i] * DEG2RAD) * RADIUS),
+            (float)(screenCenter.y + std::sin(spikes[i] * DEG2RAD) * RADIUS)};
+        DrawLineV(whereSpike, whereSpikeOn, RED);
+        continue;
+      }
       DrawCircleV(whereSpike, SPIKERADIUS, RAYWHITE);
       Vector2 whereSpikeOn = {
           (float)(screenCenter.x + std::cos(spikes[i] * DEG2RAD) * RADIUS),
@@ -101,37 +127,38 @@ int main(int argc, char *argv[]) {
       DrawLineV(whereSpike, whereSpikeOn, RAYWHITE);
     }
 
-    Vector2 throw_spike = {screenCenter.x, (float)(SCREEN_WIDTH - 50.0f)};
+    if (gameover) {
+      EndDrawing();
+      gameover_ok = true;
+      continue;
+    }
+    Vector2 throw_spike = {screenCenter.x, spike_y};
     DrawCircleV(throw_spike, SPIKERADIUS, RAYWHITE);
     Vector2 end_of_line = {screenCenter.x, throw_spike.y - LENGTH};
     DrawLineV(throw_spike, end_of_line, RAYWHITE);
     EndDrawing();
 
     if (IsKeyPressed(KEY_SPACE)) {
-      spikes.push_back(angle);
-      std::sort(spikes.begin(), spikes.end());
-      auto it = std::find(spikes.begin(), spikes.end(), angle);
-      auto pre_it = std::prev(it, 1);
-      auto next_it = std::next(it, 1);
-      Vector2 preSpike = {(float)(screenCenter.x + std::cos(*pre_it * DEG2RAD) *
-                                                       (RADIUS * LENGTH)),
-                          (float)(screenCenter.y + std::sin(*pre_it * DEG2RAD) *
-                                                       (RADIUS * LENGTH))};
-      Vector2 whereSpike = {(float)(screenCenter.x + std::cos(angle * DEG2RAD) *
+      canThrow = false;
+      Vector2 whereSpike = {(float)(screenCenter.x + std::cos(90.0f * DEG2RAD) *
                                                          (RADIUS + LENGTH)),
-                            (float)(screenCenter.y + std::sin(angle * DEG2RAD) *
+                            (float)(screenCenter.y + std::sin(90.0f * DEG2RAD) *
                                                          (RADIUS + LENGTH))};
-      Vector2 nextSpike = {
-          (float)(screenCenter.x +
-                  std::cos(*next_it * DEG2RAD) * (RADIUS + LENGTH)),
-          (float)(screenCenter.y +
-                  std::sin(*next_it * DEG2RAD) * (RADIUS * LENGTH))};
-      if (CheckCollisionCircles(preSpike, SPIKERADIUS, whereSpike,
-                                SPIKERADIUS) ||
-          CheckCollisionCircles(whereSpike, SPIKERADIUS, nextSpike,
-                                SPIKERADIUS)) {
-        gameover = true;
+      for (float a : spikes) {
+        Vector2 existingSpike = {
+            (float)(screenCenter.x + std::cos(a * DEG2RAD) * (RADIUS + LENGTH)),
+            (float)(screenCenter.y +
+                    std::sin(a * DEG2RAD) * (RADIUS + LENGTH))};
+        if (CheckCollisionCircles(whereSpike, SPIKERADIUS, existingSpike,
+                                  SPIKERADIUS)) {
+          gameover = true;
+        }
       }
+      spikes.push_back(90.0f);
+    }
+
+    if (IsKeyPressed(KEY_R)) {
+      restart = true;
     }
   }
 }
