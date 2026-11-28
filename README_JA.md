@@ -13,5 +13,13 @@
 Rキー: （プレイ中）リスタート
 ESCキー: 終了（raylib共通操作）
 
+## オプション（実行引数）
+- --radius: 差す円の半径（デフォルト: 50）
+- --length: まち針の長さ（デフォルト: 50）
+- --spike-radius: まち針の丸の半径（デフォルト: 8）
+- --rotate-speed: 回転の速さ（デフォルト: 30度/s）
+- --screen-width: 画面の横幅（デフォルト: 525）
+- --screen-height: 画面の縦幅（デフォルト: 700）
+
 ## すーぱーさんくす
 [raysan5/raylib](https://github.com/raysan5/raylib)
