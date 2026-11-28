@@ -67,25 +67,6 @@ int main(int argc, char *argv[]) {
       gameover = false;
       restart = false;
     }
-    angle += ROTATESPEED * GetFrameTime();
-
-    if (angle >= 360.0f)
-      angle -= 360.0f;
-
-    for (int i = 0; i < spikes.size(); i++) {
-      spikes[i] += ROTATESPEED * GetFrameTime();
-      if (spikes[i] >= 360.0f)
-        spikes[i] -= 360.0f;
-    }
-
-    if (!canThrow) {
-      if (spike_y - LENGTH <= screenCenter.y + RADIUS) {
-        canThrow = true;
-        spike_y = (float)(SCREEN_HEIGHT - 50.0f);
-      } else {
-        spike_y -= ((screenCenter.y + RADIUS) / 3.0f * 15.0f) * GetFrameTime();
-      }
-    }
 
     BeginDrawing();
     ClearBackground(BLACK);
@@ -134,6 +115,26 @@ int main(int argc, char *argv[]) {
     Vector2 end_of_line = {screenCenter.x, throw_spike.y - LENGTH};
     DrawLineV(throw_spike, end_of_line, RAYWHITE);
     EndDrawing();
+    
+    angle += ROTATESPEED * GetFrameTime();
+
+    if (angle >= 360.0f)
+      angle -= 360.0f;
+
+    for (int i = 0; i < spikes.size(); i++) {
+      spikes[i] += ROTATESPEED * GetFrameTime();
+      if (spikes[i] >= 360.0f)
+        spikes[i] -= 360.0f;
+    }
+
+    if (!canThrow) {
+      if (spike_y - LENGTH <= screenCenter.y + RADIUS) {
+        canThrow = true;
+        spike_y = (float)(SCREEN_HEIGHT - 50.0f);
+      } else {
+        spike_y -= ((screenCenter.y + RADIUS) / 3.0f * 15.0f) * GetFrameTime();
+      }
+    }
 
     if (IsKeyPressed(KEY_SPACE) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
       canThrow = false;
