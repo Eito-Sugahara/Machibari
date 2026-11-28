@@ -65,7 +65,6 @@ int main(int argc, char *argv[]) {
     if (restart) {
       spikes.clear();
       gameover = false;
-      gameover_ok = false;
       restart = false;
     }
     angle += ROTATESPEED * GetFrameTime();
