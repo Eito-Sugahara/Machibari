@@ -56,27 +56,17 @@ int main(int argc, char *argv[]) {
                           (float)(SCREEN_HEIGHT / 2.0)};
 
   bool gameover = false;
-  bool gameover_ok = false;
   bool restart = true;
   float angle = 0;
 
   bool canThrow = true;
   float spike_y = (float)(SCREEN_HEIGHT - 50.0f);
   while (!WindowShouldClose()) {
-    if (gameover_ok || restart) {
-      BeginDrawing();
-      DrawTextCentered("GAME OVER", {screenCenter.x, screenCenter.y - 50}, 50,
-                       LIME);
-      DrawTextCentered("PRESS SPACE KEY TO RESTART THE GAME",
-                       {screenCenter.x, screenCenter.y + 20}, 20, ORANGE);
-      EndDrawing();
-      if (IsKeyPressed(KEY_SPACE) || restart) {
-        spikes.clear();
-        gameover = false;
-        gameover_ok = false;
-        restart = false;
-      }
-      continue;
+    if (restart) {
+      spikes.clear();
+      gameover = false;
+      gameover_ok = false;
+      restart = false;
     }
     angle += ROTATESPEED * GetFrameTime();
 
@@ -128,8 +118,16 @@ int main(int argc, char *argv[]) {
     }
 
     if (gameover) {
+      DrawTextCentered("GAME OVER", {screenCenter.x, screenCenter.y - 50}, 50,
+                       LIME);
+      DrawTextCentered("PRESS SPACE KEY TO RESTART THE GAME",
+                       {screenCenter.x, screenCenter.y + 20}, 20, ORANGE);  
       EndDrawing();
-      gameover_ok = true;
+      if (IsKeyPressed(KEY_SPACE) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+          spikes.clear();
+          gameover = false;
+          restart = false;
+      }
       continue;
     }
     Vector2 throw_spike = {screenCenter.x, spike_y};
@@ -138,7 +136,7 @@ int main(int argc, char *argv[]) {
     DrawLineV(throw_spike, end_of_line, RAYWHITE);
     EndDrawing();
 
-    if (IsKeyPressed(KEY_SPACE)) {
+    if (IsKeyPressed(KEY_SPACE) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
       canThrow = false;
       Vector2 whereSpike = {(float)(screenCenter.x + std::cos(90.0f * DEG2RAD) *
                                                          (RADIUS + LENGTH)),
@@ -157,7 +155,7 @@ int main(int argc, char *argv[]) {
       spikes.push_back(90.0f);
     }
 
-    if (IsKeyPressed(KEY_R)) {
+    if (IsKeyPressed(KEY_R) || IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
       restart = true;
     }
   }
