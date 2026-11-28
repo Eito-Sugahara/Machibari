@@ -37,8 +37,6 @@ std::map<std::string, int *> options = {{"--radius", &RADIUS},
                                         {"--screen-height", &SCREEN_HEIGHT}};
 
 int main(int argc, char *argv[]) {
-  InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Machibari Game");
-
   for (int i = 1; i < argc; i += 2) {
     auto it = options.find(argv[i]);
     if (it != options.end()) {
@@ -47,6 +45,8 @@ int main(int argc, char *argv[]) {
       }
     }
   }
+    
+  InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Machibari Game");
 
   ROTATESPEED = (float)ROTATESPEED_I;
 
